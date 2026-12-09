@@ -8,20 +8,34 @@ const STRINGS: Record<Lang, Record<string, string>> = {
   en: {
     title: "Can I legally work here?",
     subtitle: "Check your realistic path to legal work status in Italy.",
+    aiLabel: "Describe your situation in your own words",
+    aiPlaceholder: "e.g. I'm finishing my master's degree in Verona this June, non-EU citizen, and I have a job offer from a startup in Milan for €30,000/year...",
+    aiButton: "Analyze with AI",
+    analyzing: "Analyzing…",
+    orDivider: "or pick from a list instead",
     statusLabel: "Your current situation",
     checkButton: "Check my pathway",
     checking: "Checking…",
     sourcesLabel: "Source",
     redFlagsLabel: "Watch out for",
+    lowConfidence: "Not fully sure about this match — consider using the dropdown instead for a more reliable result.",
+    jobSummaryLabel: "What I understood about the job",
   },
   it: {
     title: "Posso lavorare qui legalmente?",
     subtitle: "Verifica il tuo percorso realistico verso lo status di lavoro legale in Italia.",
+    aiLabel: "Descrivi la tua situazione con parole tue",
+    aiPlaceholder: "es. Sto finendo il master a Verona a giugno, cittadino extra-UE, e ho un'offerta di lavoro da una startup a Milano da 30.000 euro/anno...",
+    aiButton: "Analizza con l'AI",
+    analyzing: "Analisi in corso…",
+    orDivider: "oppure scegli da un elenco",
     statusLabel: "La tua situazione attuale",
     checkButton: "Verifica il mio percorso",
     checking: "Verifica in corso…",
     sourcesLabel: "Fonte",
     redFlagsLabel: "Attenzione a",
+    lowConfidence: "Non sono del tutto sicuro di questa corrispondenza — valuta di usare il menu a tendina per un risultato più affidabile.",
+    jobSummaryLabel: "Cosa ho capito del lavoro",
   },
 };
 
@@ -43,15 +57,21 @@ interface PathwayResult {
   secondary_source?: { title: string; url: string; last_verified: string };
 }
 
+interface ApiResult {
+  pathways: PathwayResult[];
+  note?: string;
+  disclaimer: string;
+  extraction?: { status: string; confidence: "high" | "low"; job_summary: string };
+  error?: string;
+}
+
 export default function Home() {
   const [lang, setLang] = useState<Lang>("en");
   const [status, setStatus] = useState(STATUS_OPTIONS[0].value);
+  const [freeText, setFreeText] = useState("");
   const [loading, setLoading] = useState(false);
-  const [result, setResult] = useState<{
-    pathways: PathwayResult[];
-    note?: string;
-    disclaimer: string;
-  } | null>(null);
+  const [aiLoading, setAiLoading] = useState(false);
+  const [result, setResult] = useState<ApiResult | null>(null);
 
   const t = STRINGS[lang];
 
@@ -63,10 +83,23 @@ export default function Home() {
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ status, lang }),
       });
-      const data = await res.json();
-      setResult(data);
+      setResult(await res.json());
     } finally {
       setLoading(false);
+    }
+  }
+
+  async function handleAnalyze() {
+    setAiLoading(true);
+    try {
+      const res = await fetch("/api/extract", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ text: freeText, lang }),
+      });
+      setResult(await res.json());
+    } finally {
+      setAiLoading(false);
     }
   }
 
@@ -79,6 +112,28 @@ export default function Home() {
 
       <h1 style={{ fontSize: 26, fontWeight: 600, marginBottom: 4 }}>{t.title}</h1>
       <p style={{ color: "#555", marginBottom: "1.5rem" }}>{t.subtitle}</p>
+
+      <label style={{ display: "block", fontSize: 14, fontWeight: 500, marginBottom: 6 }}>
+        {t.aiLabel}
+      </label>
+      <textarea
+        value={freeText}
+        onChange={(e) => setFreeText(e.target.value)}
+        placeholder={t.aiPlaceholder}
+        rows={4}
+        style={{ width: "100%", padding: "10px 12px", borderRadius: 8, border: "1px solid #ddd", marginBottom: "0.75rem", fontSize: 14, fontFamily: "inherit" }}
+      />
+      <button
+        onClick={handleAnalyze}
+        disabled={aiLoading || freeText.trim().length < 5}
+        style={primaryButtonStyle}
+      >
+        {aiLoading ? t.analyzing : t.aiButton}
+      </button>
+
+      <p style={{ textAlign: "center", color: "#999", fontSize: 13, margin: "1.25rem 0" }}>
+        {t.orDivider}
+      </p>
 
       <label style={{ display: "block", fontSize: 14, fontWeight: 500, marginBottom: 6 }}>
         {t.statusLabel}
@@ -95,26 +150,29 @@ export default function Home() {
         ))}
       </select>
 
-      <button
-        onClick={handleCheck}
-        disabled={loading}
-        style={{
-          width: "100%",
-          padding: "12px",
-          borderRadius: 8,
-          border: "none",
-          background: "#1a1a1a",
-          color: "white",
-          fontSize: 15,
-          fontWeight: 500,
-          cursor: "pointer",
-        }}
-      >
+      <button onClick={handleCheck} disabled={loading} style={primaryButtonStyle}>
         {loading ? t.checking : t.checkButton}
       </button>
 
-      {result && (
+      {result?.error && (
+        <p style={{ fontSize: 13, color: "#a33", marginTop: "1rem" }}>{result.error}</p>
+      )}
+
+      {result && !result.error && (
         <div style={{ marginTop: "2rem" }}>
+          {result.extraction && (
+            <div style={{ marginBottom: "1rem" }}>
+              {result.extraction.job_summary && (
+                <p style={{ fontSize: 13, color: "#555" }}>
+                  <strong>{t.jobSummaryLabel}:</strong> {result.extraction.job_summary}
+                </p>
+              )}
+              {result.extraction.confidence === "low" && (
+                <p style={{ fontSize: 13, color: "#8a5a00" }}>{t.lowConfidence}</p>
+              )}
+            </div>
+          )}
+
           {result.note && <p style={{ fontSize: 14, color: "#555" }}>{result.note}</p>}
 
           {result.pathways.map((p) => (
@@ -170,6 +228,18 @@ export default function Home() {
     </main>
   );
 }
+
+const primaryButtonStyle: React.CSSProperties = {
+  width: "100%",
+  padding: "12px",
+  borderRadius: 8,
+  border: "none",
+  background: "#1a1a1a",
+  color: "white",
+  fontSize: 15,
+  fontWeight: 500,
+  cursor: "pointer",
+};
 
 function langButtonStyle(active: boolean): React.CSSProperties {
   return {
