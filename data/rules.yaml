@@ -1,0 +1,141 @@
+# Italy work-permit pathway rules.
+# Every fact here must carry a source and a last_verified date.
+# This file is the single source of truth for legal facts — the AI layer
+# (see lib/explain.ts) only explains these rules in plain language, it
+# never invents or overrides them.
+#
+# IMPORTANT: immigration rules change (quotas are set annually, salary
+# thresholds move with ISTAT data). Re-check last_verified dates before
+# trusting this in production, and always show the disclaimer to users.
+
+meta:
+  country: "Italy"
+  disclaimer_en: "Not legal advice. Verify with a patronato, immigration lawyer, or the official Sportello Unico Immigrazione before acting."
+  disclaimer_it: "Non è una consulenza legale. Verifica con un patronato, un avvocato immigrazionista o lo Sportello Unico Immigrazione prima di agire."
+
+pathways:
+  - id: decreto_flussi_subordinate
+    name_en: "Decreto Flussi — non-seasonal subordinate work quota"
+    name_it: "Decreto Flussi — lavoro subordinato non stagionale"
+    applies_to_status: ["non_eu_outside_italy", "non_eu_no_permit"]
+    summary_en: >
+      Italy admits a limited number of non-EU workers per year under an
+      annual quota decree. For 2026, 76,200 places/year are allocated to
+      non-seasonal subordinate (employee) work, out of 164,850 total
+      places for the year. Entry requires an employer to file for you
+      during a specific "click day" window — it is not a standing open
+      door, and quota exhaustion is common.
+    summary_it: >
+      L'Italia ammette un numero limitato di lavoratori extra-UE ogni anno
+      tramite un decreto di quote annuale. Per il 2026, 76.200 posti/anno
+      sono assegnati al lavoro subordinato non stagionale, su un totale di
+      164.850 posti per l'anno. L'ingresso richiede che il datore di lavoro
+      presenti domanda durante una specifica finestra "click day".
+    quota_year: 2026
+    quota_total_all_categories: 164850
+    quota_subordinate_non_seasonal: 76200
+    click_day_2026_subordinate_non_seasonal: "2026-02-16"
+    red_flags:
+      - "Quota for the relevant click day may already be exhausted — check lavoro.gov.it before counting on this route"
+      - "Employer must file the application, not the candidate"
+    source:
+      title: "Ministero del Lavoro — Flussi 2026 quote e click day"
+      url: "https://www.lavoro.gov.it/notizie/pagine/flussi-2026-click-day-il-16-febbraio-per-l-lattribuzione-delle-quote-per-lavoro-subordinato-non-stagionale"
+      last_verified: "2026-12-09"
+
+  - id: eu_blue_card
+    name_en: "EU Blue Card (Carta Blu UE)"
+    name_it: "Carta Blu UE"
+    applies_to_status: ["non_eu_outside_italy", "non_eu_no_permit", "non_eu_student_graduating"]
+    summary_en: >
+      For highly qualified roles with a binding job offer of at least 6
+      months. Requires a higher-education qualification and a salary at
+      or above a threshold tied to average gross annual salary (ISTAT
+      data), which moves over time. Recent figures cited range roughly
+      from €33,500 to €36,300 depending on when the source was updated —
+      treat any single number as approximate and verify the current
+      figure before relying on it.
+    summary_it: >
+      Per ruoli altamente qualificati con un'offerta di lavoro vincolante
+      di almeno 6 mesi. Richiede un titolo di istruzione superiore e uno
+      stipendio pari o superiore a una soglia legata alla retribuzione
+      media lorda annua (dati ISTAT), che cambia nel tempo. Le cifre
+      recenti citate vanno indicativamente da 33.500 a 36.300 euro a
+      seconda di quando la fonte è stata aggiornata — verifica la cifra
+      attuale prima di fare affidamento su un singolo numero.
+    min_contract_months: 6
+    salary_threshold_eur_approx_low: 33500
+    salary_threshold_eur_approx_high: 36300
+    salary_threshold_note: "Volatile — tied to ISTAT average gross salary, updates periodically. Confirm current figure."
+    red_flags:
+      - "Only fixed contractual salary counts toward the threshold — bonuses/commissions usually don't"
+      - "Role must genuinely require higher education qualifications, not just any job"
+    source:
+      title: "EU Blue Card Italy — requirements and salary threshold"
+      url: "https://parakar.eu/knowledge/italy/eu-blue-card-italy"
+      last_verified: "2026-12-09"
+
+  - id: attesa_occupazione_graduate
+    name_en: "Attesa occupazione — job-search permit for graduates of Italian universities"
+    name_it: "Permesso per attesa occupazione — neolaureati in Italia"
+    applies_to_status: ["non_eu_student_graduating", "non_eu_student_graduated"]
+    summary_en: >
+      If you complete a doctorate, a first- or second-level master's, a
+      bachelor's degree (laurea triennale), or a specialist degree
+      (laurea specialistica) in Italy, you can request a permit of
+      roughly 9-12 months to search for a job or start a business related
+      to your field of study — without needing a Decreto Flussi quota
+      slot. You must register with the Centro per l'Impiego (employment
+      center) as part of the application.
+    summary_it: >
+      Se completi un dottorato, un master di I o II livello, una laurea
+      triennale o una laurea specialistica in Italia, puoi richiedere un
+      permesso di circa 9-12 mesi per cercare un lavoro o avviare
+      un'impresa coerente con il tuo percorso di studi — senza bisogno di
+      una quota del Decreto Flussi. Devi iscriverti al Centro per
+      l'Impiego come parte della domanda.
+    eligible_degrees: ["dottorato", "master_i_livello", "master_ii_livello", "laurea_triennale", "laurea_specialistica"]
+    permit_duration_months_min: 9
+    permit_duration_months_max: 12
+    quota_required: false
+    requires_registration: "Centro per l'Impiego"
+    legal_basis: "Art. 39-bis.1, Testo Unico Immigrazione (D.Lgs 286/1998)"
+    historical_note: >
+      A 2011 ministry circular had restricted this permit to only
+      doctorate/advanced-master holders. Current law (Art. 39-bis.1)
+      extends it to bachelor's and specialist degree holders too — if you
+      find older sources saying otherwise, they predate this change.
+    source:
+      title: "Testo Unico Immigrazione, Art. 39-bis.1"
+      url: "https://brocardi.it/testo-unico-immigrazione/titolo-v/capo-ii/art39bis1.html"
+      last_verified: "2026-12-09"
+    secondary_source:
+      title: "Assolombarda — Permesso di soggiorno per attesa occupazione"
+      url: "https://www.assolombarda.it/servizi/lavoro-e-previdenza/progetto-stranieri/sezioni/il-permesso-di-soggiorno/permesso-di-soggiorno-per-attesa-occupazione"
+      last_verified: "2026-12-09"
+
+  - id: student_to_subordinate_conversion
+    name_en: "Student permit to subordinate-work permit conversion"
+    name_it: "Conversione permesso di soggiorno da studio a lavoro subordinato"
+    applies_to_status: ["non_eu_student_valid_permit"]
+    summary_en: >
+      If you hold a valid student permit and receive a job offer, you can
+      apply to convert it directly to a subordinate-work permit, without
+      waiting for attesa occupazione or a Decreto Flussi quota. The
+      application is filed electronically with the Sportello Unico
+      Immigrazione for your province of residence.
+    summary_it: >
+      Se possiedi un permesso di soggiorno per studio valido e ricevi
+      un'offerta di lavoro, puoi richiedere la conversione diretta in
+      permesso di soggiorno per lavoro subordinato, senza attendere
+      l'attesa occupazione o una quota del Decreto Flussi. La domanda si
+      presenta telematicamente allo Sportello Unico Immigrazione della
+      provincia di residenza.
+    requires_job_offer: true
+    requires_valid_student_permit: true
+    quota_required: false
+    filing_body: "Sportello Unico Immigrazione"
+    source:
+      title: "Assolombarda — Conversione permesso di soggiorno per studio"
+      url: "https://www.assolombarda.it/servizi/lavoro-e-previdenza/progetto-stranieri/sezioni/permesso-per-motivi-di-studio/conversioni"
+      last_verified: "2026-12-09"
