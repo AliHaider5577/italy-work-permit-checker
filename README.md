@@ -1,14 +1,31 @@
-# Can I legally work here?
+# Italy Work Permit Checker — "Can I legally work here?"
 
-**An open-source checker for international job seekers in Italy: describe your situation in plain English or Italian, get back the legal pathways that could actually apply to you — grounded in cited official sources, not AI guesswork.**
+[![Live demo](https://img.shields.io/badge/demo-live-brightgreen)](https://italy-work-permit-checker.vercel.app)
+[![License: MIT](https://img.shields.io/badge/license-MIT-blue)](LICENSE)
+[![Tests](https://github.com/AliHaider5577/italy-work-permit-checker/actions/workflows/ci.yml/badge.svg)](https://github.com/AliHaider5577/italy-work-permit-checker/actions/workflows/ci.yml)
 
-Every other "visa sponsorship" tool online is built for the US H1B system. Nothing I could find does this for Italy/EU — and general Italian-bureaucracy chatbots are built for migrants and asylum seekers in general, not specifically for people trying to convert a job offer into legal work status.
+**An open-source Italy work-permit and visa-pathway checker for international job seekers: describe your situation in plain English or Italian, get back the legal pathways that could actually apply to you — grounded in cited official sources, not AI guesswork.**
+
+🔗 **[Try it live](https://italy-work-permit-checker.vercel.app)**
+
+Every other "visa sponsorship" tool online is built for the US H1B system. Nothing I could find does this for Italy/EU immigration specifically — and general Italian-bureaucracy chatbots are built for migrants and asylum seekers in general, not for people trying to convert a job offer into legal work status in Italy.
 
 Built by an international graduate of an Italian university, navigating exactly this.
 
+## Supported pathways
+
+The rules engine currently covers these Italy work-permit and visa routes for non-EU citizens:
+
+- **Decreto Flussi** (subordinate employment quota decree)
+- **EU Blue Card** (highly-skilled non-EU worker permit)
+- **Attesa Occupazione** (post-graduation job-search permit for non-EU graduates of Italian universities)
+- **Student-to-subordinate-employment permit conversion** (for non-EU students with a valid study permit)
+
+Each pathway in [`data/rules.yaml`](data/rules.yaml) carries an official source URL and a verification date — see [`docs/architecture.md`](docs/architecture.md) for why that matters.
+
 ## How it works
 
-The legal answer always comes from a **deterministic rules engine** — never from an LLM guessing. Every fact in [`data/rules.yaml`](data/rules.yaml) carries a source URL and a verification date. See [`docs/architecture.md`](docs/architecture.md) for why.
+The legal answer always comes from a **deterministic rules engine** — never from an LLM guessing.
 
 ```
 your status ──▶ rules engine (data/rules.yaml) ──▶ matching pathways + sources + disclaimer
