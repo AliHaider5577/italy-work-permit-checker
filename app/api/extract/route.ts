@@ -18,6 +18,7 @@ export async function POST(req: NextRequest) {
   try {
     extraction = await extractSituation(text);
   } catch (err) {
+    console.error("Gemini extraction failed:", err);
     if (err instanceof GeminiNotConfiguredError) {
       return NextResponse.json(
         {
