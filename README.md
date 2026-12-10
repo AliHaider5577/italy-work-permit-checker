@@ -1,6 +1,6 @@
 # Can I legally work here?
 
-**An open-source checker for international job seekers in Italy: paste your status, get back the legal pathways that could actually apply to you — in English or Italian — grounded in cited official sources, not AI guesswork.**
+**An open-source checker for international job seekers in Italy: describe your situation in plain English or Italian, get back the legal pathways that could actually apply to you — grounded in cited official sources, not AI guesswork.**
 
 Every other "visa sponsorship" tool online is built for the US H1B system. Nothing I could find does this for Italy/EU — and general Italian-bureaucracy chatbots are built for migrants and asylum seekers in general, not specifically for people trying to convert a job offer into legal work status.
 
@@ -8,13 +8,19 @@ Built by an international graduate of an Italian university, navigating exactly 
 
 ## How it works
 
-Your situation is matched against a small set of legal pathways (Decreto Flussi quotas, EU Blue Card, the graduate job-search permit, student-to-work conversion) using a **deterministic rules engine** — not an LLM guessing. Every fact in [`data/rules.yaml`](data/rules.yaml) carries a source URL and a verification date. See [`docs/architecture.md`](docs/architecture.md) for why.
+The legal answer always comes from a **deterministic rules engine** — never from an LLM guessing. Every fact in [`data/rules.yaml`](data/rules.yaml) carries a source URL and a verification date. See [`docs/architecture.md`](docs/architecture.md) for why.
 
 ```
 your status ──▶ rules engine (data/rules.yaml) ──▶ matching pathways + sources + disclaimer
 ```
 
-No AI API call happens in this version — it's pure, free, deterministic logic. (An AI explanation layer using Gemini's free tier is the natural next step — see Roadmap.)
+An **optional AI layer (Gemini)** sits in front of this, purely to make the input easier: instead of picking your status from a dropdown, you can paste a free-text description of your situation (in English or Italian) and it classifies you into the right category automatically. If it isn't confident, it says so and points you to the dropdown instead. The AI never invents legal facts — it only decides which existing category you fall into; the rules engine does the rest.
+
+```
+free text ──▶ Gemini (classifies into a known status) ──▶ same rules engine as above
+```
+
+The dropdown always works with zero setup, no API key, no network call. The AI text box only works if a Gemini key is configured (see below) — without one it shows a friendly message and the dropdown still works.
 
 ## Quickstart
 
@@ -25,12 +31,27 @@ npm install
 npm run dev
 ```
 
-Open http://localhost:3000. Toggle EN/IT, pick your situation, see your pathways.
+Open http://localhost:3000. Toggle EN/IT, pick your situation from the dropdown, see your pathways — no setup needed for this part.
 
 Run the data tests:
 ```bash
 npm test
 ```
+
+### Enabling the AI free-text layer (optional, BYOK)
+
+This is **bring-your-own-key**: each person who runs this app (locally or on their own deployment) uses their own free Gemini API key. No key is bundled, and the hosted demo at [italy-work-permit-checker.vercel.app](https://italy-work-permit-checker.vercel.app) currently runs **without** one too, so its AI text box is off — the dropdown still works there.
+
+1. Get a free key at [aistudio.google.com](https://aistudio.google.com) → "Get API key".
+2. In the project root, create a file named `.env.local` (already gitignored, never committed):
+   ```
+   GEMINI_API_KEY=your_key_here
+   ```
+3. Optional: override the model (defaults to `gemini-3.8-flash`):
+   ```
+   GEMINI_MODEL=gemini-3.8-flash
+   ```
+4. Restart `npm run dev`. The free-text box will now classify your input.
 
 ## Deploy
 
@@ -39,7 +60,7 @@ Free on Vercel:
 npx vercel
 ```
 
-No environment variables needed for this version — it's pure logic, no API keys.
+To enable the AI layer on your own deployment, add `GEMINI_API_KEY` under your Vercel project's **Settings → Environment Variables**, then redeploy. Without it, the deployed app still works fully via the dropdown.
 
 ## Important
 
@@ -47,7 +68,6 @@ No environment variables needed for this version — it's pure logic, no API key
 
 ## Roadmap
 
-- AI explanation layer (Gemini free tier) to turn a job posting's free text into a status match automatically, instead of a dropdown
 - More pathways: self-employment, family reunification routes, seasonal work
 - A yearly data-refresh check against official sources
 - Community contributions for pathway data — PRs that add a source and verification date are especially welcome
